@@ -878,8 +878,9 @@ function updateChart(ch, s) {
   } else {
     titleEl.textContent = metricOverride
       ? METRIC_NAMES[metric] + ' by ' + (GROUP_NAMES[groupBy] || groupBy)
-      : ch.chart.title;
+      : ch.chart.title || '';
   }
+  titleEl.style.display = titleEl.textContent ? '' : 'none'; // no title: no empty line
   // Units / Per Building buttons only show on charts that use one of those.
   var toggleable = ch.explore || ch.chart.metric === 'units' || ch.chart.metric === 'perbuilding';
   document.getElementById('metric-toggle').style.display = toggleable ? '' : 'none';
@@ -928,25 +929,33 @@ function updateChart(ch, s) {
   // Target line: stretch the value axis so the line and its label fit.
   var target = !ch.explore && ch.chart.target && metric === ch.chart.metric ? ch.chart.target : null;
   data.datasets[0].target = target;
-  var valueMax = target ? target.value * 1.15 : undefined;
+  var valueMax = target ? target.value * 1.1 : undefined; // e.g. 70k line -> axis to 80k
   var valueKey = axis === 'y' ? 'x' : 'y';
+  // chart.axisLabels: { x, y } titles along the axes (none if left out).
+  var axisLabels = (!ch.explore && !metricOverride && ch.chart.axisLabels) || {};
+  function axisTitle(text) { return { display: !!text, text: text || '', color: INK.axis, font: { size: 12 } }; }
   if (chart && chart.options.indexAxis !== axis) { chart.destroy(); chart = null; }
   if (chart) {
     chart.options.layout.padding = pad;
     chart.options.scales[valueKey].suggestedMax = valueMax;
     chart.options.scales[axis].ticks.display = !onBars;
+    chart.options.scales.x.title = axisTitle(axisLabels.x);
+    chart.options.scales.y.title = axisTitle(axisLabels.y);
     chart.data = data; chart.update(); return;
   }
   var valueAxis = { grid: { color: INK.grid }, beginAtZero: true, suggestedMax: valueMax,
     ticks: { callback: function (v) { return fmt.format(v); } } };
   var catAxis = { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11 }, display: !onBars } };
+  var scales = axis === 'y' ? { x: valueAxis, y: catAxis } : { x: catAxis, y: valueAxis };
+  scales.x.title = axisTitle(axisLabels.x);
+  scales.y.title = axisTitle(axisLabels.y);
   chart = new Chart(document.getElementById('chart'), {
     type: 'bar', data: data, plugins: [highlightLabel, targetLine, barNames],
     options: {
       indexAxis: axis, maintainAspectRatio: false, animation: { duration: 500 },
       layout: { padding: pad },
       plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return chartTip(c); } } } },
-      scales: axis === 'y' ? { x: valueAxis, y: catAxis } : { x: catAxis, y: valueAxis }
+      scales: scales
     }
   });
 }
@@ -1302,7 +1311,7 @@ function render(ch, moveCamera) {
     var loc = Object.assign({}, ch.location);
     // Phones: the open map area is small, so zoom out a little to fit the
     // same view (e.g. the whole city).
-    if (isPhone()) loc.zoom = ch.location.zoom - 0.8;
+    if (isPhone() && ch.location) loc.zoom = ch.location.zoom - 0.8;
     map.flyTo(Object.assign({ duration: 2200, essential: true }, loc, focusCamera(ch)));
   }
 }

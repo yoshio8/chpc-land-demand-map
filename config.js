@@ -40,7 +40,9 @@
 //   metric:    'units' (sum), 'perbuilding' (median units per building)
 //              or 'lotarea' (median lot area)
 //              (the Units / Per Building buttons only show for the first two)
-//   title
+//   title      (leave out for no title)
+//   axisLabels: { x, y } labels along the bottom (x) and left (y) axes,
+//              e.g. { x: 'Permit Year', y: 'New Units' }
 //   filter:    chart different buildings than the map (same keys as filter)
 //   top:       show only the N biggest bars, e.g. top: 5
 //   highlight: group(s) drawn in color with their numbers, the rest muted:
@@ -136,7 +138,8 @@ var config = {
       // Years after 2023 are left out: buildings permitted recently are
       // mostly not finished or recorded in the data yet, so those years
       // look far lower than they really are. Change maxYear to include them.
-      chart: { groupBy: 'permityear', metric: 'units', title: 'New Units by Permit Year',
+      chart: { groupBy: 'permityear', metric: 'units',
+        axisLabels: { x: 'Permit Year', y: 'New Units' },
         filter: { minYear: 2014, maxYear: 2023 },
         target: { value: 70000, label: 'Target: 70,000 units a year' } }
     },

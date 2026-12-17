@@ -77,7 +77,13 @@ body.takeover #skip-explore { opacity: 0; pointer-events: none; } /* takeover sl
   text-shadow: 0 1px 8px rgba(0,0,0,.7); }
 
 /* ---------- Story boxes (left column) ---------- */
-#story { position: relative; z-index: 2; width: 420px; max-width: calc(100% - 32px);
+/* Box widths grow on bigger screens. On citywide slides the city sits in
+   the middle of the screen, its west edge about 440px left of center, so
+   a box of 50vw - 500px ends just short of it. Normal boxes never go below
+   the original 420px; wide boxes start at 480px. Both stop at a maximum. */
+:root { --box-w: clamp(420px, calc(50vw - 500px), 560px);
+  --box-wide: clamp(480px, calc(50vw - 440px), 680px); }
+#story { position: relative; z-index: 2; width: var(--box-w); max-width: calc(100% - 32px);
   margin-left: 40px; pointer-events: none; }
 #story .step, #story .footer { pointer-events: auto; }
 
@@ -104,7 +110,7 @@ body.takeover #skip-explore { opacity: 0; pointer-events: none; } /* takeover sl
 @media (min-width: 761px) {
   .step.has-img { width: min(640px, calc(100vw - 480px)); max-width: none; }
   /* Slides with wide: true in config.js get a wider box. */
-  .step.wide { width: min(600px, calc(100vw - 480px)); max-width: none; }
+  .step.wide { width: var(--box-wide); max-width: none; }
 }
 .step-img img { display: block; width: 100%; height: auto; border-radius: 6px; }
 /* Before/after photo slider. The invisible range input covers the photo,
@@ -255,7 +261,7 @@ body.no-legend #legend { opacity: 0; pointer-events: none; }
    the chart panel moves to the middle with the slide title as its heading. */
 #chart-heading { display: none; margin: 0 0 10px; font-size: 24px; line-height: 1.2; }
 /* The slide's description, under the chart */
-#chart-intro { display: none; margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line);
+#chart-intro { display: none; margin: 6px 0 0; padding-top: 16px; border-top: 1px solid var(--line);
   font-size: 15.5px; line-height: 1.6; color: var(--text); }
 #chart-intro:empty { display: none !important; }
 .step.center-step { visibility: hidden; }
@@ -263,7 +269,9 @@ body.chart-center #chart-panel { left: 50%; right: auto; top: calc(50% + 30px); 
   width: min(760px, calc(100vw - 32px)); padding: 22px 26px; transform: translate(-50%, -50%);
   max-height: calc(100vh - 110px); overflow-y: auto; }
 body.chart-center #chart-heading, body.chart-center #chart-intro { display: block; }
-body.chart-center .chart-wrap { height: min(360px, 40vh); }
+/* The chart reaches into the box's left padding, so the axis label sits
+   near the edge. */
+body.chart-center .chart-wrap { height: min(360px, 40vh); margin-left: -16px; }
 body.chart-center #metric-toggle { display: none !important; }
 /* Switching between centered and corner: hidden while it moves (story.js
    render, CHART_SWAP_MS). Only opacity animates, so it doesn't slide. */
@@ -286,7 +294,7 @@ body.feature-on #chart-panel,
 body.no-chart #chart-panel { opacity: 0; transform: translateY(12px); pointer-events: none; }
 
 /* ---------- Click-to-zoom hint (explorer) ---------- */
-#zoom-hint { position: fixed; z-index: 3; bottom: 24px; left: calc(460px + (100vw - 460px - 412px) / 2);
+#zoom-hint { position: fixed; z-index: 3; bottom: 24px; left: calc(40px + var(--box-w) + (100vw - 40px - var(--box-w) - 412px) / 2);
   transform: translate(-50%, 8px); padding: 8px 14px; border-radius: 999px; font-size: 13px;
   background: var(--panel); border: 1px solid var(--line); color: var(--text);
   opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s; }
@@ -409,7 +417,7 @@ html.overlay-open { overflow: hidden; }
     max-height: calc(100vh - 80px);
     padding: 16px 16px; opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
   body.chart-center #chart-heading { font-size: 20px; }
-  body.chart-center #chart-intro { font-size: 14.5px; line-height: 1.5; margin-top: 12px; padding-top: 12px; }  body.chart-center .chart-wrap { height: 30vh; }
+  body.chart-center #chart-intro { font-size: 14.5px; line-height: 1.5; margin-top: 4px; padding-top: 12px; }  body.chart-center .chart-wrap { height: 30vh; }
   body.chart-center #chart-btn { opacity: 0; pointer-events: none; }
   #feature-chart h3 { font-size: 15px; }
   .feature-wrap { height: 200px; }
